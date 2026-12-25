@@ -1,23 +1,24 @@
 #include <algorithm>
+#include <fstream>
 #include <iostream>
 #include <map>
+#include <sstream>
 #include <string>
 #include <vector>
 
-std::string input =
-    "goobbvvbgrgbgvgbgbgrvvvbborbooorvgobgvvvrrbvrbgoogvrggoggboogvroggvbvvgbgr"
-    "bgvoovgvvrbogvbbobgovbbgbvbgovgbobbgbvgobgbgggbbbgvggbrrvboggggrrrrbvvrrgb"
-    "bovgvobogboggggbogvvoovbrvbbgvoovobogovbrbrbovggrgrrvgvvbgrvrvrgrrvbrogvbr"
-    "ggoovobrgbvbbgbbvogbbrvvbgbbbgvggbogvobgovgorogovvgorvgbrogbrbbvoobgrovboo"
-    "govbbgoggrogovgbgrbgvbgrbgovbbvvovbborboogbrvorgoogvogbbvogbvvbbbbggggbbob"
-    "gvrvoorbrgvgbgbbvogrbogbovrvobvvvvbbgbvbbvogobgrobvvbgbbrbbvvbggogbbbbrrrb"
-    "bvgrgbgvrbrbrorvogggogvbboggrbrovbgrbrroobooogbvgvggbovgogbggrvovrggrgogbg"
-    "bovbbgbogvgbrbbvvorgboobgbvorrbvvgbobbggbgovgboogorbobogorbobovgobgbovvbob"
-    "bbbvvoovvgoogbbroggvgbobbogggvgvggogrgboobvgggborvbbgvgbgoobbgborvbgvogvoo"
-    "bovovogbvovvoobbvvbbvvobgooobvgggovgogggvvgbbvgrrobrboovrbggobooovrogbbrvb"
-    "brbvrovgvvrggogrbbbbrbrobvovovvrovvgrgggvrogovbgggovboobgvbgvbvrvovrbgbobb"
-    "vrgbvggvrvggvgvbbogoroogbvvbbgbborvgrgbbroboobobobbggvvobrggbvvorggbrbgrrg"
-    "bbbrrbbgrbbvvgrvvrbbgrbrgbrbrbrbvgro";
+std::string input() {
+  // std::ios::binary stops Windows from converting \r\n to \n
+  std::ifstream file("input.txt", std::ios::binary);
+  if (!file) {
+    std::cerr << "Could not open file\n";
+    return "";
+  }
+
+  std::ostringstream buffer;
+  buffer << file.rdbuf();
+  std::string content = buffer.str();
+  return content;
+}
 // const std::string input = "roygbv";
 
 // Mapping from and to indeces for the waypoint chars, required for the distance
@@ -46,10 +47,10 @@ std::string buildMaxDistSubstring(std::string &input, const char startWaypoint,
 int main() {
   // Part One ---------------------------------------------
   // Calculate the sum of all distances from waypoint to waypoint
-
+  std::string inputStr = input();
   // We are at a red waypoint before the program starts
   uint32_t distancesSum =
-      countDistanceOfProgram(input, waypointToIndex.at('r'));
+      countDistanceOfProgram(inputStr, waypointToIndex.at('r'));
 
   std::cout << "Distance travelled: " << distancesSum << std::endl;
 
@@ -64,7 +65,7 @@ int main() {
   while (nextStartWaypoint != 'x') {
     nextStartWaypoint = 'x';
     std::string rearrangedSubstr =
-        buildMaxDistSubstring(input, startWaypoint, nextStartWaypoint);
+        buildMaxDistSubstring(inputStr, startWaypoint, nextStartWaypoint);
     if (nextStartWaypoint != 'x') {
       rearranged.append(rearrangedSubstr);
       startWaypoint = nextStartWaypoint;

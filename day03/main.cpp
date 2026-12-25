@@ -18,6 +18,10 @@ unsigned int countSquaresAtPosition(const ForestMap &forestMap,
                                     unsigned int startRow,
                                     unsigned int startCol);
 
+unsigned int countRotatedSquaresAtPosition(const ForestMap &forestMap,
+                                           unsigned int startRow,
+                                           unsigned int startCol);
+
 int main() {
   ForestMap forestMap = readForestMap("./input.txt");
   // Check: size of map is ok! Rows and cols as well!
@@ -34,7 +38,17 @@ int main() {
   std::cout << "Tree square pattern count = " << squarePatternCount
             << std::endl;
 
-  // Part 2:
+  // Part 2: Count square tree patterns, but this time every square of any
+  // rotation that can be formed from the current position counts!
+  unsigned int squarePatternCountRotated = 0;
+  for (int r = 0; r < forestMap.rows; r++) {
+    for (int c = 0; c < forestMap.cols; c++) {
+      squarePatternCountRotated +=
+          countRotatedSquaresAtPosition(forestMap, r, c);
+    }
+  }
+  std::cout << "Tree square pattern count, including rotated ones: = "
+            << squarePatternCountRotated << std::endl;
 }
 
 unsigned int countSquaresAtPosition(const ForestMap &forestMap,
@@ -61,6 +75,19 @@ unsigned int countSquaresAtPosition(const ForestMap &forestMap,
 
     offset++; // enlarge square
   }
+  return count;
+}
+
+unsigned int countRotatedSquaresAtPosition(const ForestMap &forestMap,
+                                           unsigned int startRow,
+                                           unsigned int startCol) {
+  if (forestMap.map[startRow][startCol] == false) {
+    // If there is no tree at the start point, no square tree pattern is
+    // possible
+    return 0;
+  }
+  unsigned int count = 0;
+
   return count;
 }
 
