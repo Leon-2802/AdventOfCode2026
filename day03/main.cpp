@@ -65,11 +65,11 @@ unsigned int countSquaresAtPosition(const ForestMap &forestMap,
   unsigned int offset = 1;
   while (startRow + offset < forestMap.rows &&
          startCol + offset < forestMap.cols) {
-    // Check all three corners of the newly formed square (expect start corner,
-    // which is already checked for having a tree)
+    // Check all three corners of the newly formed square in clockwise order
+    // (expect start corner, which is already checked for having a tree)
     if (forestMap.map[startRow][startCol + offset] == true &&
-        forestMap.map[startRow + offset][startCol] == true &&
-        forestMap.map[startRow + offset][startCol + offset] == true) {
+        forestMap.map[startRow + offset][startCol + offset] == true &&
+        forestMap.map[startRow + offset][startCol] == true) {
       count++;
     }
 
@@ -81,12 +81,28 @@ unsigned int countSquaresAtPosition(const ForestMap &forestMap,
 unsigned int countRotatedSquaresAtPosition(const ForestMap &forestMap,
                                            unsigned int startRow,
                                            unsigned int startCol) {
-  if (forestMap.map[startRow][startCol] == false) {
-    // If there is no tree at the start point, no square tree pattern is
-    // possible
-    return 0;
-  }
+  // Here a missing tree at the start point is ok, as the square does not need
+  // to be axis-aligned The following code tests all possible rotation for each
+  // bounding box possible from the start point
   unsigned int count = 0;
+  // Loop that enlarges the bounding box by one at each iteration until the
+  // bounds of the matrix are reached
+  unsigned int offset = 1;
+  while (startRow + offset < forestMap.rows &&
+         startCol + offset < forestMap.cols) {
+
+    // k is the stride that moves the location of the square corners around the
+    // border of the current bounding box
+    for (unsigned int k = 0; k < offset; k++) {
+      if (forestMap.map[startRow][startCol + k] &&
+          forestMap.map[startRow + k][startCol + offset] == true &&
+          forestMap.map[startRow + offset][startCol + offset - k] == true &&
+          forestMap.map[startRow + offset - k][startCol] == true) {
+        count++;
+      }
+    }
+    offset++;
+  }
 
   return count;
 }
